@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>RICHTER — STALZONE Clan</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0a0000;
+  color: #ffd0d0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#bgCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+.hidden { display: none !important; }
+
+.neon-text {
+  color: #ff2020;
+  text-shadow: 0 0 5px #f00, 0 0 10px #f00, 0 0 20px #900, 0 0 40px #600;
+  margin: 20px 0 15px;
+  letter-spacing: 2px;
+}
+.neon-text.danger { color: #ff5050; text-shadow: 0 0 10px #f00, 0 0 25px #900, 0 0 40px #500; }
+.neon-border {
+  border: 2px solid #a00;
+  box-shadow: 0 0 20px #f00, inset 0 0 20px rgba(255,0,0,0.1);
+  border-radius: 10px;
+}
+.neon-border-bottom {
+  border-bottom: 2px solid #a00;
+  box-shadow: 0 5px 20px rgba(255,0,0,0.5);
+}
+
+.login-screen { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+.login-box { background: rgba(20,0,0,0.9); padding: 40px; width: 420px; max-width: 100%; text-align: center; }
+.logo {
+  font-size: 48px; color: #ff1010;
+  text-shadow: 0 0 10px #f00, 0 0 30px #500;
+  letter-spacing: 8px; animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { text-shadow: 0 0 10px #f00, 0 0 30px #700; }
+  50% { text-shadow: 0 0 20px #f00, 0 0 60px #900, 0 0 80px #500; }
+}
+.subtitle { color: #ff6060; margin-bottom: 30px; letter-spacing: 4px; }
+.login-box input, .login-box select, .login-box button {
+  width: 100%; padding: 12px; margin: 8px 0;
+  background: rgba(255,0,0,0.05); border: 1px solid #a00; color: #fff;
+  border-radius: 5px; font-size: 14px;
+}
+.login-box button { cursor: pointer; background: #c00; color: #fff; font-weight: bold; }
+.login-box button:hover { box-shadow: 0 0 15px #f00; background: #e00; }
+.hint { margin-top: 15px; font-size: 12px; color: #855; }
+.form-tabs { display: flex; margin-bottom: 20px; }
+.form-tabs button {
+  flex: 1; padding: 10px; background: transparent;
+  border: 1px solid #a00; color: #f55; cursor: pointer;
+  border-radius: 0;
+}
+.form-tabs button:first-child { border-radius: 5px 0 0 5px; }
+.form-tabs button:last-child { border-radius: 0 5px 5px 0; }
+.form-tabs button.active { background: #a00; color: #fff; box-shadow: 0 0 15px #f00; }
+
+.role-selector { display: flex; gap: 10px; margin: 10px 0; }
+.role-selector label {
+  flex: 1; padding: 12px; border: 1px solid #a00;
+  border-radius: 5px; cursor: pointer; transition: all 0.3s;
+  background: rgba(255,0,0,0.05); color: #f88;
+  text-align: center;
+}
+.role-selector input { display: none; }
+.role-selector label.selected {
+  background: #a00; color: #fff; box-shadow: 0 0 15px #f00;
+}
+.role-selector .role-icon { font-size: 24px; display: block; margin-bottom: 5px; }
+.role-selector .role-desc { font-size: 11px; opacity: 0.8; margin-top: 4px; }
+
+.topbar {
+  display: flex; align-items: center; padding: 15px 25px;
+  background: rgba(15,0,0,0.95); backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 100; flex-wrap: wrap; gap: 15px;
+}
+.logo-small { font-size: 22px; color: #ff2020; font-weight: bold; text-shadow: 0 0 10px #f00; letter-spacing: 3px; }
+nav { display: flex; gap: 5px; flex: 1; flex-wrap: wrap; }
+nav button {
+  background: transparent; border: 1px solid #a005; color: #f55;
+  padding: 8px 14px; cursor: pointer; border-radius: 5px;
+  font-size: 13px; transition: all 0.3s;
+}
+nav button:hover { background: #a00; color: #fff; box-shadow: 0 0 10px #f00; }
+.user-info { display: flex; align-items: center; gap: 10px; color: #f88; }
+.role-badge {
+  padding: 3px 10px; border-radius: 12px; font-size: 11px;
+  font-weight: bold; letter-spacing: 1px;
+}
+.role-badge.admin { background: #c00; color: #fff; box-shadow: 0 0 10px #f00; }
+.role-badge.player { background: #333; color: #aaa; border: 1px solid #555; }
+.logout { background: #600; color: #fff; border: 1px solid #f00; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+.logout:hover { background: #900; box-shadow: 0 0 10px #f00; }
+
+main { padding: 30px; max-width: 1400px; margin: 0 auto; }
+.tab { display: none; animation: fadeIn 0.4s; }
+.tab.active { display: block; }
+@keyframes fadeIn { from {opacity:0; transform:translateY(10px);} to{opacity:1;} }
+
+.card {
+  background: rgba(20,0,0,0.75); border: 1px solid #a005;
+  padding: 20px; margin: 15px 0; border-radius: 10px;
+  box-shadow: 0 0 15px rgba(255,0,0,0.2);
+}
+.card h3 { color: #ff4040; margin-bottom: 10px; }
+.card ul, .card ol { padding-left: 20px; }
+.card li { padding: 4px 0; color: #f99; }
+
+.editable-list li {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 10px; padding: 6px 0; border-bottom: 1px dashed #a003;
+}
+.editable-list li span { flex: 1; }
+.editable-list .item-actions { display: flex; gap: 4px; }
+.editable-list button {
+  padding: 3px 8px; font-size: 12px; font-weight: normal;
+}
+.add-item-block { display: flex; gap: 8px; margin-top: 12px; }
+.add-item-block input { flex: 1; padding: 6px 10px; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.big-num { font-size: 48px; color: #ff2020; text-shadow: 0 0 15px #f00; }
+.rank-input {
+    width: 60px; padding: 6px; margin: 0 5px; font-size: 16px; text-align: center;
+    background: rgba(255,0,0,0.1); border: 1px solid #a00; color: #fff; border-radius: 4px;
+}
+
+.data-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: rgba(20,0,0,0.75); }
+.data-table th, .data-table td { padding: 12px; border: 1px solid #a003; text-align: center; color: #fdd; }
+.data-table th { background: rgba(255,0,0,0.15); color: #ff3030; text-shadow: 0 0 5px #f00; }
+.data-table tr:hover { background: rgba(255,0,0,0.08); }
+.data-table select {
+  background: rgba(255,0,0,0.1); border: 1px solid #a00; color: #fff;
+  padding: 4px 8px; border-radius: 4px; cursor: pointer;
+}
+
+.stage-btn {
+  width: 40px; height: 40px; border-radius: 5px; cursor: pointer;
+  border: 1px solid #a00; background: transparent; color: #f55; font-size: 18px;
+}
+.stage-btn.attended { background: #080; color: #fff; box-shadow: 0 0 10px #0f0; border-color: #0f0; }
+.stage-btn.missed { background: #c00; color: #fff; box-shadow: 0 0 10px #f00; border-color: #f00; }
+.stage-btn.disabled { opacity: 0.3; cursor: not-allowed; }
+.stage-btn.readonly { cursor: not-allowed; }
+
+.hold-btn {
+    padding: 6px 12px; margin: 3px 0; border-radius: 4px; cursor: pointer;
+    background: transparent; border: 1px solid #ff0; color: #ff0;
+}
+.hold-btn:hover { background: #ff0; color: #000; box-shadow: 0 0 10px #ff0; }
+.hold-btn.active { background: #ff0; color: #000; box-shadow: 0 0 10px #ff0; }
+.hold-btn.readonly { cursor: not-allowed; opacity: 0.7; }
+
+
+.warn-btn { padding: 6px 12px; background: transparent; border: 1px solid #ff0; color: #ff0; border-radius: 5px; cursor: pointer; }
+.warn-btn.active { background: #ff0; color: #000; box-shadow: 0 0 10px #ff0; }
+.warn-btn.readonly { cursor: not-allowed; opacity: 0.7; }
+
+.percent-bar { display: inline-block; padding: 4px 10px; border-radius: 3px; font-weight: bold; }
+.p-low { background: #0803; color: #4f4; }
+.p-mid { background: #ff03; color: #ff0; }
+.p-high { background: #f003; color: #f55; }
+
+button.danger-btn { background: #900; color: #fff; border: 1px solid #f00; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin: 2px; }
+button.danger-btn:hover { background: #c00; box-shadow: 0 0 10px #f00; }
+button.ok-btn { background: #060; color: #fff; border: 1px solid #0a0; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin: 2px; }
+button.ok-btn:hover { background: #080; box-shadow: 0 0 10px #0f0; }
+button.edit-btn { background: #06c; color: #fff; border: 1px solid #0af; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin: 2px; }
+button.edit-btn:hover { background: #08e; box-shadow: 0 0 10px #0af; }
+
+.add-block { display: flex; gap: 10px; margin: 15px 0; flex-wrap: wrap; }
+.add-block input, .add-block select, .card input, .card textarea {
+  background: rgba(255,0,0,0.05); border: 1px solid #a00;
+  color: #fff; padding: 8px; border-radius: 4px;
+}
+.card textarea { width: 100%; min-height: 80px; margin: 5px 0; font-family: inherit; }
+.card input { margin: 5px 5px 5px 0; }
+.add-block button, .card button {
+  background: #a00; color: #fff; border: 1px solid #f00; padding: 8px 18px;
+  border-radius: 4px; cursor: pointer; font-weight: bold;
+}
+.add-block button:hover, .card button:hover { background: #c00; box-shadow: 0 0 10px #f00; }
+
+.note { background: rgba(255,50,0,0.1); border-left: 3px solid #f30; padding: 10px; margin: 15px 0; font-size: 14px; color: #fbb; }
+.readonly-note {
+  background: rgba(100,100,100,0.15); border-left: 3px solid #888;
+  padding: 12px; margin: 15px 0; font-size: 14px; color: #aaa;
+}
+.news-feed div, .events-list > div {
+  background: rgba(255,0,0,0.05); border-left: 3px solid #f00;
+  padding: 12px; margin: 8px 0; border-radius: 4px; color: #fdd;
+}
+.event-item { position: relative; }
+.event-item .event-actions { margin-top: 8px; }
+
+.section-actions {
+  display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap;
+}
+
+.forum-sections { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+.forum-sections button { padding: 8px 20px; background: transparent; border: 1px solid #a00; color: #f55; border-radius: 5px; cursor:pointer; }
+.forum-sections button.active-sec { background: #a00; color: #fff; box-shadow: 0 0 10px #f00; }
+.forum-messages { min-height: 300px; background: rgba(0,0,0,0.6); padding: 15px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #a003; }
+.forum-messages .msg { padding: 8px; border-bottom: 1px dashed #a003; color: #fdd; }
+.forum-messages .msg-actions { margin-top: 4px; }
+.forum-messages .msg-actions button { padding: 3px 8px; font-size: 11px; margin-right: 4px; }
+.forum-messages .edited { color: #888; font-size: 10px; font-style: italic; }
+.forum-input { display: flex; gap: 10px; }
+.forum-input input { flex: 1; padding: 10px; background: rgba(255,0,0,0.05); border: 1px solid #a00; color: #fff; border-radius: 5px; }
+.forum-input button { padding: 10px 20px; background: #a00; color: #fff; border: 1px solid #f00; border-radius: 5px; cursor: pointer; }
+.discord-btn { display: inline-block; margin-top: 15px; padding: 10px 20px; background: #5865F2; color: #fff; text-decoration: none; border-radius: 5px; }
+
+.media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
+.media-grid img, .media-grid iframe { width: 100%; border-radius: 8px; border: 1px solid #a00; aspect-ratio: 16/9; }
+.media-item-actions { margin-top: 5px; text-align: center; }
+
+.logs { max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 12px; background: #100; padding: 10px; border-radius: 5px; border: 1px solid #a003; }
+.logs div { padding: 3px; border-bottom: 1px solid #a003; color: #faa; }
+
+.full-alert {
+  position: fixed; inset: 0; background: rgba(120,0,0,0.9);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 9999; animation: flash 0.5s infinite alternate;
+}
+@keyframes flash {
+  from { background: rgba(120,0,0,0.9); }
+  to { background: rgba(255,0,0,0.85); }
+}
+.alert-box { background: #100; border: 4px solid #f00; padding: 50px; text-align: center; box-shadow: 0 0 100px #f00; max-width: 90%; }
+.alert-box h1 { font-size: 60px; color: #ff2020; text-shadow: 0 0 20px #f00; }
+.alert-box p { font-size: 24px; margin: 20px 0; color: #fff; }
+.alert-box button { padding: 12px 40px; font-size: 18px; background: #c00; color: #fff; border: 1px solid #f00; cursor: pointer; font-weight: bold; }
+.alert-box button:hover { background: #f00; box-shadow: 0 0 20px #f00; }
+
+.week-nav { display: flex; align-items: center; gap: 15px; margin: 15px 0; flex-wrap: wrap; }
+.week-nav button {
+  background: #a00; color: #fff; border: 1px solid #f00;
+  padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: bold;
+}
+.week-nav button:hover { background: #c00; box-shadow: 0 0 10px #f00; }
+#weekLabel { color: #ff4040; font-weight: bold; font-size: 16px; text-shadow: 0 0 8px #f00; }
+
+.table-wrap { overflow-x: auto; }
+.attendance-week { min-width: 1200px; }
+.attendance-week th { padding: 6px 4px; font-size: 12px; }
+.attendance-week td { padding: 4px; }
+.attendance-week .day-head {
+  background: rgba(255,0,0,0.25); color: #ff5050;
+  border-bottom: 2px solid #f00;
+}
+.attendance-week .today { background: rgba(255,255,0,0.15) !important; }
+.attendance-week .stage-cell { min-width: 34px; }
+.attendance-week .hold-cell { min-width: 60px; }
+.attendance-week .warn-cell { min-width: 60px; }
+.attendance-week .stage-btn { width: 30px; height: 30px; font-size: 14px; }
+.attendance-week .hold-btn, .attendance-week .warn-btn { padding: 3px 6px; font-size: 11px; }
+.attendance-week .nick-col {
+  position: sticky; left: 0;
+  background: rgba(20,0,0,0.95);
+  z-index: 2; font-weight: bold; color: #ff4040;
+}
+.attendance-week .day-sep { border-left: 2px solid #f00 !important; }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div id="fullAlert" class="full-alert hidden">
+  <div class="alert-box">
+    <h1>⚠ ВНИМАНИЕ</h1>
+    <p id="alertText"></p>
+    <button onclick="closeAlert()">OK</button>
+  </div>
+</div>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-box neon-border">
+    <h1 class="logo">RICHTER</h1>
+    <p class="subtitle">STALZONE CLAN</p>
+
+    <div class="form-tabs">
+      <button id="tabLogin" class="active" onclick="switchAuthForm('login')">ВХОД</button>
+      <button id="tabRegister" onclick="switchAuthForm('register')">РЕГИСТРАЦИЯ</button>
+    </div>
+
+    <div id="loginForm">
+      <input id="loginNick" placeholder="Никнейм">
+      <input id="loginPass" type="password" placeholder="Пароль">
+      <button onclick="login()">ВОЙТИ</button>
+      <p class="hint">Первый администратор:<br><b>admin</b> / <b>admin</b></p>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <input id="regNick" placeholder="Никнейм">
+      <input id="regPass" type="password" placeholder="Пароль">
+      <input id="regPass2" type="password" placeholder="Повторите пароль">
+
+      <p style="color:#f88; margin-top:15px; font-size:13px;">Выберите тип аккаунта:</p>
+      <div class="role-selector">
+        <label class="selected" onclick="selectRole('player', this)">
+          <input type="radio" name="regRole" value="player" checked>
+          <span class="role-icon">👤</span>
+          <b>Игрок</b>
+          <div class="role-desc">Просмотр сайта</div>
+        </label>
+        <label onclick="selectRole('admin', this)">
+          <input type="radio" name="regRole" value="admin">
+          <span class="role-icon">👑</span>
+          <b>Администратор</b>
+          <div class="role-desc">Полное управление</div>
+        </label>
+      </div>
+
+      <div id="adminCodeBlock" class="hidden">
+        <input id="regAdminCode" type="password" placeholder="Секретный код администратора">
+        <p class="hint" style="text-align:left; color:#ff0">
+          ⚠ Нужен код для регистрации админа.<br>
+          По умолчанию: <b>RICHTER2024</b>
+        </p>
+      </div>
+
+      <button onclick="register()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar neon-border-bottom">
+    <div class="logo-small">🩸 RICHTER</div>
+    <nav>
+      <button onclick="showTab('home')">Главная</button>
+      <button onclick="showTab('about')">О клане</button>
+      <button onclick="showTab('members')">Участники</button>
+      <button onclick="showTab('attendance')">Посещаемость</button>
+      <button onclick="showTab('review')">Рассмотрение</button>
+      <button onclick="showTab('blacklist')">Чёрный список</button>
+      <button onclick="showTab('events')">Мероприятия</button>
+      <button onclick="showTab('media')">Медиа</button>
+      <button onclick="showTab('forum')">Форум</button>
+      <button onclick="showTab('apply')">Набор</button>
+      <button id="adminBtn" onclick="showTab('admin')" class="hidden">Админ</button>
+    </nav>
+    <div class="user-info">
+      <span id="userLabel"></span>
+      <span id="userBadge" class="role-badge"></span>
+      <button onclick="logout()" class="logout">Выход</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="tab active">
+      <h2 class="neon-text">ДОБРО ПОЖАЛОВАТЬ В RICHTER</h2>
+      <div class="grid-3">
+        <div class="card"><h3>Онлайн</h3><p class="big-num" id="onlineCount">0</p><p>игроков в сети</p></div>
+        <div class="card"><h3>Всего бойцов</h3><p class="big-num" id="totalMembers">0</p></div>
+        <div class="card">
+          <h3>🏆 Рейтинг клана</h3>
+          <p><input id="clanRankInput" class="rank-input" disabled> / <span id="totalClans">?</span></p>
+          <p class="admin-only hidden"><button class="edit-btn" onclick="editClanRank()">Изменить</button></p>
+        </div>
+      </div>
+      <h3 class="neon-text">📢 Новости</h3>
+      <div id="newsFeed" class="news-feed"></div>
+      <div class="admin-only hidden add-block">
+        <input id="newsInput" placeholder="Текст новости" style="flex:1">
+        <button onclick="addNews()">Опубликовать</button>
+      </div>
+      <h3 class="neon-text">🏆 Достижения</h3>
+      <ul id="achievementsList" class="editable-list"></ul>
+      <div class="admin-only hidden add-item-block">
+        <input id="newAchievement" placeholder="Новое достижение">
+        <button onclick="addListItem('achievements', 'newAchievement')">Добавить</button>
+      </div>
+    </section>
+
+    <section id="about" class="tab">
+      <h2 class="neon-text">О КЛАНЕ RICHTER</h2>
+      <div class="card">
+        <h3>📜 Устав</h3>
+        <ul id="charterList" class="editable-list"></ul>
+        <div class="admin-only hidden add-item-block">
+          <input id="newCharter" placeholder="Новый пункт устава">
+          <button onclick="addListItem('charter', 'newCharter')">Добавить</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>👑 Иерархия</h3>
+        <ol id="hierarchyList" class="editable-list"></ol>
+        <div class="admin-only hidden add-item-block">
+          <input id="newHierarchy" placeholder="Новая ступень иерархии">
+          <button onclick="addListItem('hierarchy', 'newHierarchy')">Добавить</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>✅ Требования</h3>
+        <ul id="requirementsList" class="editable-list"></ul>
+        <div class="admin-only hidden add-item-block">
+          <input id="newRequirement" placeholder="Новое требование">
+          <button onclick="addListItem('requirements', 'newRequirement')">Добавить</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="members" class="tab">
+      <h2 class="neon-text">🛡 ЦЕНТРАЛЬНАЯ ТАБЛИЦА БОЙЦОВ</h2>
+      <div class="admin-only hidden add-block">
+        <input id="newMemberNick" placeholder="Никнейм">
+        <select id="newMemberRole">
+          <option>Новичок</option><option>Рядовой</option>
+          <option>Офицер</option><option>Заместитель</option>
+          <option>Коллер</option><option>Лидер</option>
+        </select>
+        <button onclick="addMember()">Добавить бойца</button>
+      </div>
+      <div class="player-only readonly-note">👤 Режим просмотра — только администратор может редактировать состав.</div>
+      <table class="data-table">
+        <thead><tr><th>Ник</th><th>Роль</th><th>Часы</th><th>Посещаемость %</th><th>Последний вход</th><th>Действия</th></tr></thead>
+        <tbody id="membersTable"></tbody>
+      </table>
+    </section>
+
+    <section id="attendance" class="tab">
+      <h2 class="neon-text">📊 ПОСЕЩАЕМОСТЬ (НЕДЕЛЯ × 3 ЭТАПА + Отгул)</h2>
+      <p class="note">
+        ❌ пропуск этапа = <b>+10%</b> &nbsp;|&nbsp;
+        <b style="color:#ff0">❓ Отгул</b> = <b>+0%</b> (нужно подтверждение админа) &nbsp;|&nbsp;
+        ⚠ «Варн» = <b>+25%</b> (блокирует этапы дня) &nbsp;|&nbsp;
+        ⏳ при <b>≥50%</b> — авто-перевод в «Рассмотрение» &nbsp;|&nbsp;
+        💀 при <b>≥80%</b> — сразу в ЧС
+      </p>
+      <div class="player-only readonly-note">👤 Режим просмотра — только администратор может отмечать посещаемость.</div>
+      <div class="week-nav">
+        <button onclick="changeWeek(-1)">◀ Пред. неделя</button>
+        <span id="weekLabel"></span>
+        <button onclick="changeWeek(1)">След. неделя ▶</button>
+        <button onclick="goCurrentWeek()">Текущая</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table attendance-week">
+          <thead>
+            <tr id="attHeadDays"></tr>
+            <tr id="attHeadStages"></tr>
+          </thead>
+          <tbody id="attendanceTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="review" class="tab">
+      <h2 class="neon-text">⏳ ТАБЛИЦА РАССМОТРЕНИЯ</h2>
+      <p class="note">Игроки на рассмотрении (посещаемость 50-79%). Можно вернуть в состав или кикнуть в ЧС.</p>
+      <div class="player-only readonly-note">👤 Только администратор может выносить решения по игрокам на рассмотрении.</div>
+      <table class="data-table">
+        <thead><tr><th>Ник</th><th>Роль</th><th>% на момент перевода</th><th>Причина</th><th>Действия</th></tr></thead>
+        <tbody id="reviewTable"></tbody>
+      </table>
+    </section>
+
+    <section id="blacklist" class="tab">
+      <h2 class="neon-text danger">☠ ЧЁРНЫЙ СПИСОК</h2>
+      <table class="data-table">
+        <thead><tr><th>Ник</th><th>Дата кика</th><th>Причина</th><th>Действия</th></tr></thead>
+        <tbody id="blacklistTable"></tbody>
+      </table>
+    </section>
+
+    <section id="events" class="tab">
+      <h2 class="neon-text">📅 МЕРОПРИЯТИЯ</h2>
+      <div class="admin-only hidden add-block">
+        <input id="evName" placeholder="Название">
+        <input id="evDate" type="datetime-local">
+        <button onclick="addEvent()">Добавить</button>
+      </div>
+      <div class="admin-only hidden section-actions">
+        <button class="danger-btn" onclick="clearAllEvents()">🗑 Очистить все мероприятия</button>
+      </div>
+      <div id="eventsList" class="events-list"></div>
+    </section>
+
+    <section id="media" class="tab">
+      <h2 class="neon-text">🎬 МЕДИА</h2>
+      <div class="admin-only hidden add-block">
+        <input id="mediaUrl" placeholder="URL картинки или YouTube-видео" style="flex:1">
+        <button onclick="addMedia()">Добавить</button>
+      </div>
+      <div class="player-only readonly-note">👤 Добавлять медиа может только администратор.</div>
+      <div id="mediaGrid" class="media-grid"></div>
+    </section>
+
+    <section id="forum" class="tab">
+      <h2 class="neon-text">💬 ФОРУМ</h2>
+      <div class="forum-sections">
+        <button onclick="setForumSection('general', event)" class="active-sec">Общее</button>
+        <button onclick="setForumSection('trade', event)">Торговля</button>
+        <button onclick="setForumSection('pvp', event)">PvP</button>
+        <button onclick="setForumSection('pve', event)">PvE</button>
+      </div>
+      <div id="forumMessages" class="forum-messages"></div>
+      <div class="forum-input">
+        <input id="forumInput" placeholder="Ваше сообщение...">
+        <button onclick="sendForum()">Отправить</button>
+      </div>
+      <a href="https://discord.gg/Rg5DW4xch" target="_blank" class="discord-btn">🎧 Наш Discord</a>
+    </section>
+
+    <section id="apply" class="tab">
+      <h2 class="neon-text">📝 ЗАЯВКА НА ВСТУПЛЕНИЕ</h2>
+      <div class="card">
+        <input id="appNick" placeholder="Игровой ник">
+        <input id="appHours" type="number" min="0" placeholder="Часов в игре">
+        <textarea id="appAbout" placeholder="О себе"></textarea>
+        <button onclick="sendApplication()">Отправить заявку</button>
+      </div>
+      <h3 class="neon-text">Мои заявки</h3>
+      <div id="myApplications"></div>
+    </section>
+
+    <section id="admin" class="tab">
+      <h2 class="neon-text">⚙ АДМИНИСТРАТИВНАЯ ПАНЕЛЬ</h2>
+      <div class="card"><h3>Заявки на вступление</h3><div id="adminApplications"></div></div>
+      <div class="card">
+        <h3>Пользователи сайта</h3>
+        <div id="adminUsers"></div>
+      </div>
+      <div class="card">
+        <h3>🔑 Секретный код администратора</h3>
+        <p style="color:#f99; margin-bottom:10px">Код для регистрации новых админов:</p>
+        <input id="adminCodeEdit" placeholder="Новый код" style="width:250px">
+        <button onclick="updateAdminCode()">Сохранить код</button>
+        <p style="color:#f66; margin-top:10px; font-size:12px">Текущий код: <b id="currentAdminCode">RICHTER2024</b></p>
+      </div>
+      <div class="card"><h3>📋 Логи действий</h3><div id="adminLogs" class="logs"></div></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const DB = {
+  get(k, d) {
+    if (d === undefined) d = [];
+    const v = localStorage.getItem('richter_'+k);
+    return v ? JSON.parse(v) : d;
+  },
+  set(k, v) { localStorage.setItem('richter_'+k, JSON.stringify(v)); }
+};
+
+const ROLES = ['Новичок','Рядовой','Офицер','Заместитель','Коллер','Лидер'];
+
+let currentUser = null;
+let currentForumSection = 'general';
+let currentWeekStart = getMonday(new Date());
+let selectedRegRole = 'player';
+
+// --- Утилиты ---
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+// Дефолты для редактируемых списков
+const DEFAULTS = {
+  achievements: [
+    '🥇 Победа в войне кланов сезона 3',
+    '💀 200+ успешных рейдов',
+    '⭐ ТОП-1 по PvP на сервере'
+  ],
+  charter: [
+    'Уважение ко всем членам клана',
+    'Обязательное участие в 3 этапах в день',
+    'Запрет на токсичность в общем чате',
+    'При посещаемости ≥ 80% пропусков — исключение'
+  ],
+  hierarchy: ['Лидер','Коллер','Заместитель','Офицер','Рядовой','Новичок'],
+  requirements: [
+    'Часов в игре — не менее 50',
+    'Активность 5+ дней в неделю',
+    'Наличие микрофона и Discord'
+  ]
+};
+
+window.addEventListener('load', () => {
+  initBackground();
+  if (!localStorage.getItem('richter_users')) {
+    DB.set('users', [{nick:'admin', pass:'admin', role:'admin', online:false, regDate: new Date().toLocaleString('ru')}]);
+    DB.set('members', []);
+    DB.set('attendance', {});
+    DB.set('review', []);
+    DB.set('blacklist', []);
+    DB.set('news', []);
+    DB.set('events', []);
+    DB.set('applications', []);
+    DB.set('forum', []);
+    DB.set('media', []);
+    DB.set('logs', []);
+    DB.set('adminCode', 'RICHTER2024');
+    DB.set('clanRank', 1); // Рейтинг клана
+    DB.set('totalClans', 10); // Общее число кланов
+  }
+  // Инициализация редактируемых списков (если ещё не заполнены)
+  ['achievements','charter','hierarchy','requirements'].forEach(k => {
+    if (!localStorage.getItem('richter_'+k)) {
+      DB.set(k, DEFAULTS[k].map(t => ({id: genId(), text: t})));
+    }
+  });
+});
+
+function switchAuthForm(form) {
+  const isLogin = form === 'login';
+  document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+  document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+  document.getElementById('tabLogin').classList.toggle('active', isLogin);
+  document.getElementById('tabRegister').classList.toggle('active', !isLogin);
+}
+
+function selectRole(role, labelEl) {
+  selectedRegRole = role;
+  document.querySelectorAll('.role-selector label').forEach(l => l.classList.remove('selected'));
+  labelEl.classList.add('selected');
+  const input = labelEl.querySelector('input');
+  if (input) input.checked = true;
+  document.getElementById('adminCodeBlock').classList.toggle('hidden', role !== 'admin');
+}
+
+function initBackground() {
+  const c = document.getElementById('bgCanvas');
+  const ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  window.addEventListener('resize', () => { c.width=innerWidth; c.height=innerHeight; });
+  const particles = Array.from({length: 80}, () => ({
+    x: Math.random()*c.width, y: Math.random()*c.height,
+    vx: (Math.random()-0.5)*0.5, vy: (Math.random()-0.5)*0.5,
+    r: Math.random()*2+1,
+    color: Math.random()>0.5 ? '#ff2020' : '#8b0000'
+  }));
+  function draw() {
+    ctx.fillStyle = 'rgba(10,0,0,0.15)';
+    ctx.fillRect(0,0,c.width,c.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x<0||p.x>c.width) p.vx*=-1;
+      if (p.y<0||p.y>c.height) p.vy*=-1;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.shadowBlur = 15; ctx.shadowColor = p.color;
+      ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+    for(let i=0;i<particles.length;i++)
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+        const d=Math.sqrt(dx*dx+dy*dy);
+        if(d<120){
+          ctx.beginPath();
+          ctx.strokeStyle=`rgba(200,0,0,${1-d/120})`;
+          ctx.lineWidth=0.5;
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.stroke();
+        }
+      }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+function register() {
+  const nick = document.getElementById('regNick').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const pass2 = document.getElementById('regPass2').value;
+  const role = selectedRegRole;
+
+  if (!nick || !pass) return alert('Заполните ник и пароль');
+  if (pass.length < 3) return alert('Пароль должен быть от 3 символов');
+  if (pass !== pass2) return alert('Пароли не совпадают');
+
+  const users = DB.get('users');
+  if (users.find(u => u.nick.toLowerCase() === nick.toLowerCase())) return alert('Ник уже занят');
+  if (DB.get('blacklist').find(b => b.nick.toLowerCase() === nick.toLowerCase()))
+    return showFullAlert(`Ник "${nick}" в ЧЁРНОМ СПИСКЕ клана!`);
+
+  if (role === 'admin') {
+    const code = document.getElementById('regAdminCode').value.trim();
+    const validCode = DB.get('adminCode', 'RICHTER2024');
+    if (!code) return alert('Введите секретный код администратора');
+    if (code !== validCode) return showFullAlert('НЕВЕРНЫЙ КОД АДМИНИСТРАТОРА!');
+  }
+
+  users.push({
+    nick, pass, role,
+    online: false,
+    regDate: new Date().toLocaleString('ru')
+  });
+  DB.set('users', users);
+
+  const logs = DB.get('logs');
+  logs.push(`[${new Date().toLocaleString('ru')}] Регистрация: ${nick} как ${role === 'admin' ? '👑 админ' : '👤 игрок'}`);
+  DB.set('logs', logs);
+
+  alert(`✅ Регистрация успешна!\nВы зарегистрированы как ${role === 'admin' ? 'АДМИНИСТРАТОР' : 'ИГРОК'}.\nТеперь войдите в аккаунт.`);
+
+  document.getElementById('regNick').value = '';
+  document.getElementById('regPass').value = '';
+  document.getElementById('regPass2').value = '';
+  document.getElementById('regAdminCode').value = '';
+
+  switchAuthForm('login');
+  document.getElementById('loginNick').value = nick;
+  document.getElementById('loginPass').focus();
+}
+
+function login() {
+  const nick = document.getElementById('loginNick').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const user = DB.get('users').find(u => u.nick === nick && u.pass === pass);
+  if (!user) return alert('Неверный логин или пароль');
+
+  currentUser = user;
+  user.online = true;
+  const users = DB.get('users').map(u => u.nick === user.nick ? user : u);
+  DB.set('users', users);
+
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('userLabel').textContent = user.nick;
+
+  const badge = document.getElementById('userBadge');
+  if (user.role === 'admin') {
+    badge.textContent = '👑 АДМИН';
+    badge.className = 'role-badge admin';
+    document.getElementById('adminBtn').classList.remove('hidden');
+    document.querySelectorAll('.admin-only').forEach(e => e.classList.remove('hidden'));
+    document.querySelectorAll('.player-only').forEach(e => e.classList.add('hidden'));
+  } else {
+    badge.textContent = '👤 ИГРОК';
+    badge.className = 'role-badge player';
+    document.getElementById('adminBtn').classList.add('hidden');
+    document.querySelectorAll('.admin-only').forEach(e => e.classList.add('hidden'));
+    document.querySelectorAll('.player-only').forEach(e => e.classList.remove('hidden'));
+  }
+
+  log(`${user.nick} вошёл в систему [${user.role}]`);
+  refreshAll();
+}
+
+function logout() {
+  if (currentUser) {
+    const users = DB.get('users').map(u => u.nick === currentUser.nick ? {...u, online:false} : u);
+    DB.set('users', users);
+  }
+  currentUser = null;
+  location.reload();
+}
+
+function isAdmin() { return currentUser && currentUser.role === 'admin'; }
+
+function requireAdmin() {
+  if (!isAdmin()) {
+    showFullAlert('Только АДМИНИСТРАТОР может выполнить это действие!');
+    return false;
+  }
+  return true;
+}
+
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  refreshAll();
+}
+
+// === Редактирование рейтинга клана ===
+function editClanRank() {
+  if (!requireAdmin()) return;
+  const currentRank = DB.get('clanRank', 1);
+  const total = DB.get('totalClans', 10);
+  const newRankStr = prompt(`Текущий рейтинг: #${currentRank} / ${total}. Введите новый рейтинг (число):`);
+  if (newRankStr === null) return;
+  const newRank = parseInt(newRankStr);
+  if (isNaN(newRank) || newRank < 1) return alert('Рейтинг должен быть положительным числом.');
+  DB.set('clanRank', newRank);
+  log(`👑 Рейтинг клана изменён на #${newRank}`);
+  renderHomeStats(); // Обновляем только эту часть
+}
+
+// === Универсальные CRUD для редактируемых списков ===
+function addListItem(listKey, inputId) {
+  if (!requireAdmin()) return;
+  const inp = document.getElementById(inputId);
+  const text = inp.value.trim();
+  if (!text) return;
+  const arr = DB.get(listKey);
+  arr.push({id: genId(), text});
+  DB.set(listKey, arr);
+  inp.value = '';
+  log(`➕ Добавлен пункт в "${listKey}": ${text.substring(0,40)}`);
+  renderList(listKey);
+}
+function editListItem(listKey, id) {
+  if (!requireAdmin()) return;
+  const arr = DB.get(listKey);
+  const item = arr.find(x => x.id === id);
+  if (!item) return;
+  const newText = prompt('Изменить пункт:', item.text);
+  if (newText === null) return;
+  const trimmed = newText.trim();
+  if (!trimmed) return alert('Пустой текст не допускается');
+  item.text = trimmed;
+  DB.set(listKey, arr);
+  log(`✏ Изменён пункт в "${listKey}"`);
+  renderList(listKey);
+}
+function deleteListItem(listKey, id) {
+  if (!requireAdmin()) return;
+  if (!confirm('Удалить пункт?')) return;
+  const arr = DB.get(listKey).filter(x => x.id !== id);
+  DB.set(listKey, arr);
+  log(`🗑 Удалён пункт из "${listKey}"`);
+  renderList(listKey);
+}
+function renderList(listKey) {
+  const containerId = {
+    achievements: 'achievementsList',
+    charter: 'charterList',
+    hierarchy: 'hierarchyList',
+    requirements: 'requirementsList'
+  }[listKey];
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const admin = isAdmin();
+  const arr = DB.get(listKey);
+  el.innerHTML = arr.map(item => `
+    <li>
+      <span>${escapeHtml(item.text)}</span>
+      ${admin ? `<span class="item-actions">
+        <button class="edit-btn" onclick="editListItem('${listKey}','${item.id}')">✏</button>
+        <button class="danger-btn" onclick="deleteListItem('${listKey}','${item.id}')">🗑</button>
+      </span>` : ''}
+    </li>
+  `).join('') || '<li style="color:#855">Пусто</li>';
+}
+
+// === Участники ===
+function addMember() {
+  if (!requireAdmin()) return;
+  const nick = document.getElementById('newMemberNick').value.trim();
+  const role = document.getElementById('newMemberRole').value;
+  if (!nick) return;
+  if (DB.get('blacklist').find(b => b.nick.toLowerCase() === nick.toLowerCase())) {
+    return showFullAlert(`Ник "${nick}" в ЧЁРНОМ СПИСКЕ!`);
+  }
+  const members = DB.get('members');
+  if (members.find(m => m.nick === nick)) return alert('Уже в клане');
+  members.push({nick, role, hours: 0, lastLogin: new Date().toLocaleString('ru')});
+  DB.set('members', members);
+  log(`Добавлен боец: ${nick} (${role})`);
+  document.getElementById('newMemberNick').value = '';
+  refreshAll();
+}
+
+function changeMemberRole(nick, newRole) {
+  if (!requireAdmin()) return;
+  if (!ROLES.includes(newRole)) return;
+  const members = DB.get('members').map(m => m.nick === nick ? {...m, role: newRole} : m);
+  DB.set('members', members);
+  log(`🎖 Роль изменена: ${nick} → ${newRole}`);
+  renderMembers();
+}
+
+function removeMember(nick, reason='Ручной кик') {
+  if (!requireAdmin()) return;
+  const members = DB.get('members').filter(m => m.nick !== nick);
+  DB.set('members', members);
+  // Убираем из review, если был там
+  const review = DB.get('review').filter(r => r.nick !== nick);
+  DB.set('review', review);
+  const bl = DB.get('blacklist');
+  if (!bl.find(b => b.nick === nick)) {
+    bl.push({nick, date: new Date().toLocaleString('ru'), reason});
+    DB.set('blacklist', bl);
+  }
+  log(`❌ ${nick} перемещён в ЧС (${reason})`);
+  showFullAlert(`Игрок "${nick}" исключён и добавлен в ЧС!`);
+  refreshAll();
+}
+
+function removeFromBlacklist(nick) {
+  if (!requireAdmin()) return;
+  if (!confirm(`Удалить "${nick}" из чёрного списка?`)) return;
+  const bl = DB.get('blacklist').filter(b => b.nick !== nick);
+  DB.set('blacklist', bl);
+  log(`♻ ${nick} удалён из ЧС`);
+  refreshAll();
+}
+
+function moveToReview(nick, percent) {
+  const members = DB.get('members');
+  const m = members.find(x => x.nick === nick);
+  if (!m) return;
+  const review = DB.get('review');
+  if (review.find(r => r.nick === nick)) return;
+  review.push({nick, role: m.role, percent, reason: `Посещаемость ${percent}%`, date: new Date().toLocaleString('ru')});
+  DB.set('review', review);
+  DB.set('members', members.filter(x => x.nick !== nick));
+  log(`⏳ ${nick} переведён в Рассмотрение (${percent}%)`);
+  showFullAlert(`Игрок "${nick}" переведён в РАССМОТРЕНИЕ (${percent}%)`);
+}
+
+function returnFromReview(nick) {
+  if (!requireAdmin()) return;
+  const rev = DB.get('review');
+  const r = rev.find(x => x.nick === nick);
+  if (!r) return;
+  const members = DB.get('members');
+  members.push({nick: r.nick, role: r.role, hours: 0, lastLogin: new Date().toLocaleString('ru')});
+  DB.set('members', members);
+  DB.set('review', rev.filter(x => x.nick !== nick));
+  log(`↩ ${nick} возвращён в состав`);
+  refreshAll();
+}
+
+function kickFromReview(nick) {
+  if (!requireAdmin()) return;
+  const rev = DB.get('review');
+  const r = rev.find(x => x.nick === nick);
+  DB.set('review', rev.filter(x => x.nick !== nick));
+  const bl = DB.get('blacklist');
+  if (!bl.find(b => b.nick === nick)) {
+    bl.push({nick, date: new Date().toLocaleString('ru'), reason: r ? r.reason : 'Кик из рассмотрения'});
+    DB.set('blacklist', bl);
+  }
+  log(`💀 ${nick} кикнут из рассмотрения в ЧС`);
+  showFullAlert(`"${nick}" отправлен в ЧЁРНЫЙ СПИСОК!`);
+  refreshAll();
+}
+
+// === Посещаемость ===
+function getMonday(d) {
+  const date = new Date(d);
+  const day = date.getDay();
+  const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+  date.setDate(diff);
+  date.setHours(0,0,0,0);
+  return date;
+}
+function formatDate(d) { return d.toISOString().split('T')[0]; }
+function getWeekDates(monday) {
+  return Array.from({length: 7}, (_, i) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    return d;
+  });
+}
+function changeWeek(delta) {
+  const d = new Date(currentWeekStart);
+  d.setDate(d.getDate() + delta * 7);
+  currentWeekStart = d;
+  renderAttendance();
+}
+function goCurrentWeek() { currentWeekStart = getMonday(new Date()); renderAttendance(); }
+function getAttKey(date, nick) { return `${date}_${nick}`; }
+
+function toggleStage(nick, dateStr, stage) {
+  if (!requireAdmin()) return;
+  const att = DB.get('attendance', {});
+  const key = getAttKey(dateStr, nick);
+  att[key] = att[key] || {s1:null, s2:null, s3:null, hold:null, warn:false};
+  if (att[key].warn || att[key].hold) return; // Нельзя отмечать, если есть варн или отгул
+  const cur = att[key][stage];
+  att[key][stage] = cur === null ? true : cur === true ? false : null;
+  DB.set('attendance', att);
+  checkPercent(nick);
+  renderAttendance();
+  renderMembers();
+}
+
+function toggleHold(nick, dateStr) {
+  if (!requireAdmin()) return;
+  const att = DB.get('attendance', {});
+  const key = getAttKey(dateStr, nick);
+  att[key] = att[key] || {s1:null, s2:null, s3:null, hold:null, warn:false};
+  const currentHold = att[key].hold;
+  att[key].hold = currentHold === null ? 'requested' : null; // Запрос отгула / Отмена
+  if (att[key].hold === 'requested') {
+     // Сброс этапов, если был запрос на отгул
+     att[key].s1 = att[key].s2 = att[key].s3 = null;
+     log(`❓ Отгул (запрос): ${nick} (${dateStr})`);
+  } else {
+     log(`✅ Отгул (отмена): ${nick} (${dateStr})`);
+  }
+  DB.set('attendance', att);
+  checkPercent(nick);
+  renderAttendance();
+  renderMembers();
+}
+
+function confirmHold(nick, dateStr) { // Подтверждение отгула админом
+  if (!requireAdmin()) return;
+  const att = DB.get('attendance', {});
+  const key = getAttKey(dateStr, nick);
+  if (att[key] && att[key].hold === 'requested') {
+    att[key].hold = true; // Подтверждён
+    log(`👍 Отгул (подтверждён): ${nick} (${dateStr})`);
+    DB.set('attendance', att);
+    checkPercent(nick); // Проверка % после подтверждения
+    renderAttendance();
+    renderMembers();
+  }
+}
+
+function toggleWarn(nick, dateStr) {
+  if (!requireAdmin()) return;
+  const att = DB.get('attendance', {});
+  const key = getAttKey(dateStr, nick);
+  att[key] = att[key] || {s1:null, s2:null, s3:null, hold:null, warn:false};
+  att[key].warn = !att[key].warn;
+  if (att[key].warn) {
+    att[key].s1 = att[key].s2 = att[key].s3 = null; // Сброс этапов
+    att[key].hold = null; // Сброс отгула, если был
+    log(`⚠ Варн: ${nick} (${dateStr})`);
+  }
+  DB.set('attendance', att);
+  checkPercent(nick);
+  renderAttendance();
+  renderMembers();
+}
+
+// НОВЫЕ КОЭФФИЦИЕНТЫ: пропуск = 10%, варн = 25%
+function calcPercent(nick) {
+  const att = DB.get('attendance', {});
+  let total = 0;
+  for (const key in att) {
+    if (!key.endsWith('_' + nick)) continue;
+    const day = att[key];
+    if (day.warn) { total += 25; continue; }
+    if (day.hold === true) continue; // Отгул не влияет на процент
+    if (day.hold === 'requested') total += 5; // Неподтвержденный отгул - небольшой штраф
+    ['s1','s2','s3'].forEach(s => { if (day[s] === false) total += 10; });
+  }
+  return Math.min(total, 100);
+}
+
+// Пороги: 80+ → сразу в ЧС; 50-79 → в рассмотрение
+function checkPercent(nick) {
+  const p = calcPercent(nick);
+  const inMembers = DB.get('members').find(m => m.nick === nick);
+  const inReview = DB.get('review').find(r => r.nick === nick);
+  const inBlacklist = DB.get('blacklist').find(b => b.nick === nick);
+  if (inBlacklist) return; // Уже в ЧС, ничего не делаем
+
+  if (p >= 80) {
+    // Сразу в ЧС
+    if (inMembers) {
+      removeMember(nick, `Автокик: посещаемость ${p}%`);
+    } else if (inReview) {
+      // Уже был в рассмотрении — переводим в ЧС
+      const rev = DB.get('review').filter(x => x.nick !== nick);
+      DB.set('review', rev);
+      const bl = DB.get('blacklist');
+      bl.push({nick, date: new Date().toLocaleString('ru'), reason: `Автокик из рассмотрения: ${p}%`});
+      DB.set('blacklist', bl);
+      log(`💀 ${nick} автокик из рассмотрения (${p}%)`);
+      showFullAlert(`"${nick}" АВТОКИК в ЧС! (${p}%)`);
+    }
+  } else if (p >= 50) {
+    if (inMembers && !inReview) moveToReview(nick, p);
+  }
+}
+
+function renderAttendance() {
+  const dayNames = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  const weekDates = getWeekDates(currentWeekStart);
+  const todayStr = formatDate(new Date());
+  const att = DB.get('attendance', {});
+  const admin = isAdmin();
+
+  const first = weekDates[0], last = weekDates[6];
+  const fmt = d => d.toLocaleDateString('ru', {day:'2-digit', month:'2-digit'});
+  const label = document.getElementById('weekLabel');
+  if (label) label.textContent = `Неделя: ${fmt(first)} — ${fmt(last)} ${last.getFullYear()}`;
+
+  let head1 = '<th rowspan="2" class="nick-col">Ник</th>';
+  weekDates.forEach((d, i) => {
+    const isToday = formatDate(d) === todayStr;
+    head1 += `<th colspan="5" class="day-head day-sep ${isToday?'today':''}">
+      ${dayNames[i]}<br><small>${fmt(d)}</small>
+    </th>`;
+  });
+  head1 += '<th rowspan="2">Итого %</th>';
+  const h1 = document.getElementById('attHeadDays');
+  if (h1) h1.innerHTML = head1;
+
+  let head2 = '';
+  weekDates.forEach(() => {
+    head2 += `<th class="stage-cell day-sep">Э1</th>
+              <th class="stage-cell">Э2</th>
+              <th class="stage-cell">Э3</th>
+              <th class="hold-cell">Отгул</th>
+              <th class="warn-cell">Варн</th>`;
+  });
+  const h2 = document.getElementById('attHeadStages');
+  if (h2) h2.innerHTML = head2;
+
+  const tbody = document.getElementById('attendanceTable');
+  if (!tbody) return;
+  const members = DB.get('members');
+  if (!members.length) {
+    tbody.innerHTML = `<tr><td colspan="${1 + 7*5 + 1}">Нет бойцов</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = members.map(m => {
+    let row = `<td class="nick-col">${escapeHtml(m.nick)}</td>`;
+    weekDates.forEach(d => {
+      const dateStr = formatDate(d);
+      const key = getAttKey(dateStr, m.nick);
+      const data = att[key] || {s1:null, s2:null, s3:null, hold:null, warn:false};
+      const isToday = dateStr === todayStr;
+      const tdCls = isToday ? 'today' : '';
+
+      // Этапы
+      const stageBtn = (s, extraCls='') => {
+        const val = data[s];
+        let cls = data.warn ? 'disabled' : data.hold ? 'disabled' : val === true ? 'attended' : val === false ? 'missed' : '';
+        if (!admin) cls += ' readonly';
+        const txt = val === true ? '✓' : val === false ? '✗' : '?';
+        const click = admin ? `onclick="toggleStage('${m.nick}','${dateStr}','${s}')"` : '';
+        return `<td class="stage-cell ${tdCls} ${extraCls}">
+          <button class="stage-btn ${cls}" ${click}>${txt}</button>
+        </td>`;
+      };
+      row += stageBtn('s1', 'day-sep');
+      row += stageBtn('s2');
+      row += stageBtn('s3');
+
+      // Отгул
+      const holdClick = admin ? `onclick="toggleHold('${m.nick}','${dateStr}')"` : '';
+      const holdCls = data.hold === 'requested' ? 'active' : data.hold === true ? 'attended' : ''; // attended - утверждено
+      const holdReadonly = !admin ? 'readonly' : '';
+      const holdTxt = data.hold === true ? '👍' : data.hold === 'requested' ? '❓' : '—';
+      const confirmHoldBtn = admin && data.hold === 'requested'
+        ? `<button class="ok-btn" style="font-size:10px; padding: 0 5px; margin-left: 5px;" onclick="confirmHold('${m.nick}','${dateStr}')">✔</button>`
+        : '';
+      row += `<td class="hold-cell ${tdCls}">
+        <button class="hold-btn ${holdCls} ${holdReadonly}" ${holdClick}>
+          ${holdTxt}
+        </button>
+        ${confirmHoldBtn}
+      </td>`;
+
+      // Варн
+      const warnClick = admin ? `onclick="toggleWarn('${m.nick}','${dateStr}')"` : '';
+      const warnCls = data.warn ? 'active' : '';
+      const warnReadonly = !admin ? 'readonly' : '';
+      row += `<td class="warn-cell ${tdCls}">
+        <button class="warn-btn ${warnCls} ${warnReadonly}" ${warnClick}>
+          ${data.warn?'⚠':'—'}
+        </button>
+      </td>`;
+    });
+    const p = calcPercent(m.nick);
+    const pcls = p < 30 ? 'p-low' : p < 60 ? 'p-mid' : 'p-high';
+    row += `<td><span class="percent-bar ${pcls}">${p}%</span></td>`;
+    return `<tr>${row}</tr>`;
+  }).join('');
+}
+
+function refreshAll() {
+  renderMembers();
+  renderAttendance();
+  renderReview();
+  renderBlacklist();
+  renderNews();
+  renderEvents();
+  // PvP раздел удален
+  renderMedia();
+  renderForum();
+  renderApplications();
+  renderAdmin();
+  renderHomeStats(); // Общий рендер главной
+  renderList('achievements');
+  renderList('charter');
+  renderList('hierarchy');
+  renderList('requirements');
+}
+// --- Рендер для главной ---
+function renderHomeStats() {
+  const users = DB.get('users');
+  const oc = document.getElementById('onlineCount');
+  const tm = document.getElementById('totalMembers');
+  if (oc) oc.textContent = users.filter(u=>u.online).length;
+  if (tm) tm.textContent = DB.get('members').length;
+
+  const rankInput = document.getElementById('clanRankInput');
+  const totalClansSpan = document.getElementById('totalClans');
+  if (rankInput) rankInput.value = DB.get('clanRank', 1);
+  if (totalClansSpan) totalClansSpan.textContent = DB.get('totalClans', '?');
+
+  if (isAdmin()) {
+    document.querySelectorAll('.admin-only.hidden.home-edit').forEach(el => el.classList.remove('hidden'));
+  }
+}
+
+// --- Остальные рендеры ---
+function renderMembers() {
+  const tbody = document.getElementById('membersTable');
+  if (!tbody) return;
+  const admin = isAdmin();
+  const rows = DB.get('members').map(m => {
+    const p = calcPercent(m.nick);
+    const cls = p < 30 ? 'p-low' : p < 60 ? 'p-mid' : 'p-high';
+    const roleCell = admin
+      ? `<select onchange="changeMemberRole('${m.nick}', this.value)">
+          ${ROLES.map(r => `<option ${r===m.role?'selected':''}>${r}</option>`).join('')}
+        </select>`
+      : escapeHtml(m.role);
+    return `<tr>
+      <td>${escapeHtml(m.nick)}</td>
+      <td>${roleCell}</td>
+      <td>${m.hours ?? 0}</td>
+      <td><span class="percent-bar ${cls}">${p}%</span></td>
+      <td>${escapeHtml(m.lastLogin || '')}</td>
+      <td>${admin ? `<button class="danger-btn" onclick="removeMember('${m.nick}', 'Ручное исключение')">Кик в ЧС</button>` : '—'}</td>
+    </tr>`;
+  }).join('');
+  tbody.innerHTML = rows || '<tr><td colspan="6">Нет бойцов</td></tr>';
+}
+
+function renderReview() {
+  const tbody = document.getElementById('reviewTable');
+  if (!tbody) return;
+  const admin = isAdmin();
+  const rows = DB.get('review').map(r => `
+    <tr>
+      <td>${escapeHtml(r.nick)}</td><td>${escapeHtml(r.role)}</td><td>${r.percent}%</td><td>${escapeHtml(r.reason)}</td>
+      <td>${admin ? `
+        <button class="ok-btn" onclick="returnFromReview('${r.nick}')">Вернуть</button>
+        <button class="danger-btn" onclick="kickFromReview('${r.nick}')">В ЧС</button>
+      ` : '—'}</td>
+    </tr>`).join('');
+  tbody.innerHTML = rows || '<tr><td colspan="5">Пусто</td></tr>';
+}
+
+function renderBlacklist() {
+  const tbody = document.getElementById('blacklistTable');
+  if (!tbody) return;
+  const admin = isAdmin();
+  const rows = DB.get('blacklist').map(b => `<tr>
+    <td>${escapeHtml(b.nick)}</td><td>${escapeHtml(b.date)}</td><td>${escapeHtml(b.reason)}</td>
+    <td>${admin ? `<button class="ok-btn" onclick="removeFromBlacklist('${b.nick}')">Разбан</button>` : '—'}</td>
+  </tr>`).join('');
+  tbody.innerHTML = rows || '<tr><td colspan="4">Чёрный список пуст</td></tr>';
+}
+
+function addNews() {
+  if (!requireAdmin()) return;
+  const inp = document.getElementById('newsInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  const news = DB.get('news');
+  news.unshift({id: genId(), text, author: currentUser.nick, date: new Date().toLocaleString('ru')});
+  DB.set('news', news);
+  inp.value = '';
+  log(`📢 Новость: ${text.substring(0,30)}...`);
+  renderNews();
+}
+
+function renderNews() {
+  const el = document.getElementById('newsFeed');
+  if (!el) return;
+  el.innerHTML = DB.get('news').map(n =>
+    `<div><b>${escapeHtml(n.author)}</b> <small>${escapeHtml(n.date)}</small><br>${escapeHtml(n.text)}</div>`
+  ).join('') || '<div>Новостей пока нет</div>';
+}
+
+// === МЕРОПРИЯТИЯ ===
+function addEvent() {
+  if (!requireAdmin()) return;
+  const name = document.getElementById('evName').value.trim();
+  const date = document.getElementById('evDate').value;
+  if (!name || !date) return;
+  const events = DB.get('events');
+  events.push({id: genId(), name, date, participants: []});
+  DB.set('events', events);
+  document.getElementById('evName').value = '';
+  document.getElementById('evDate').value = '';
+  log(`📅 Событие: ${name}`);
+  renderEvents();
+}
+
+function deleteEvent(id) {
+  if (!requireAdmin()) return;
+  if (!confirm('Удалить это мероприятие?')) return;
+  const events = DB.get('events').filter(e => e.id !== id);
+  DB.set('events', events);
+  log(`🗑 Мероприятие удалено`);
+  renderEvents();
+}
+
+function clearAllEvents() {
+  if (!requireAdmin()) return;
+  const events = DB.get('events');
+  if (!events.length) return alert('Список мероприятий уже пуст');
+  if (!confirm(`Удалить ВСЕ мероприятия (${events.length} шт.)? Действие необратимо.`)) return;
+  DB.set('events', []);
+  log(`🧹 Очищены все мероприятия (${events.length} шт.)`);
+  renderEvents();
+}
+
+function joinEvent(id) {
+  const events = DB.get('events');
+  const ev = events.find(e => e.id === id);
+  if (!ev) return;
+  if (!ev.participants.includes(currentUser.nick))
+    ev.participants.push(currentUser.nick);
+  DB.set('events', events);
+  renderEvents();
+}
+
+function renderEvents() {
+  const el = document.getElementById('eventsList');
+  if (!el) return;
+  const admin = isAdmin();
+  const events = DB.get('events');
+  // Миграция: если у старых событий нет id
+  let migrated = false;
+  events.forEach(e => { if (!e.id) { e.id = genId(); migrated = true; } });
+  if (migrated) DB.set('events', events);
+
+  el.innerHTML = events.map(e =>
+    `<div class="event-item">
+      <b>${escapeHtml(e.name)}</b> — ${new Date(e.date).toLocaleString('ru')}<br>
+      Участники: ${e.participants.map(escapeHtml).join(', ') || '—'}
+      <div class="event-actions">
+        <button onclick="joinEvent('${e.id}')">Записаться</button>
+        ${admin ? `<button class="danger-btn" onclick="deleteEvent('${e.id}')">🗑 Удалить</button>` : ''}
+      </div>
+    </div>`
+  ).join('') || '<div>Событий нет</div>';
+}
+
+// === МЕДИА ===
+function addMedia() {
+  if (!requireAdmin()) return;
+  const inp = document.getElementById('mediaUrl');
+  const url = inp.value.trim();
+  if (!url) return;
+  const media = DB.get('media');
+  media.push(url);
+  DB.set('media', media);
+  inp.value = '';
+  log(`🎬 Добавлено медиа`);
+  renderMedia();
+}
+function deleteMedia(url) {
+  if (!requireAdmin()) return;
+  if (!confirm('Удалить этот медиафайл?')) return;
+  const media = DB.get('media').filter(item => item !== url);
+  DB.set('media', media);
+  log(`🗑 Медиа удалено: ${url}`);
+  renderMedia();
+}
+function renderMedia() {
+  const el = document.getElementById('mediaGrid');
+  if (!el) return;
+  const admin = isAdmin();
+  el.innerHTML = DB.get('media').map(url => {
+    let content;
+    if (url.includes('youtube') || url.includes('youtu.be')) {
+      const id = url.split(/v=|\/|be\//).pop().split('&')[0];
+      content = `<iframe src="https://www.youtube.com/embed/${escapeHtml(id)}" allowfullscreen></iframe>`;
+    } else {
+      content = `<img src="${escapeHtml(url)}" alt="">`;
+    }
+    const deleteBtn = admin ? `<button class="danger-btn" onclick="deleteMedia('${url}')">🗑 Удалить</button>` : '';
+    return `<div>
+      ${content}
+      ${deleteBtn ? `<div class="media-item-actions">${deleteBtn}</div>` : ''}
+    </div>`;
+  }).join('') || '<p>Пока пусто</p>';
+}
+
+// === ФОРУМ ===
+function setForumSection(s, ev) {
+  currentForumSection = s;
+  document.querySelectorAll('.forum-sections button').forEach(b => b.classList.remove('active-sec'));
+  if (ev && ev.target) ev.target.classList.add('active-sec');
+  renderForum();
+}
+
+function sendForum() {
+  const inp = document.getElementById('forumInput');
+  const text = inp.value.trim();
+  if (!text) return;
+  const forum = DB.get('forum');
+  forum.push({
+    id: genId(),
+    section: currentForumSection,
+    author: currentUser.nick,
+    role: currentUser.role,
+    text,
+    date: new Date().toLocaleString('ru'),
+    editedAt: null
+  });
+  DB.set('forum', forum);
+  inp.value = '';
+  renderForum();
+}
+
+function editForumMessage(id) {
+  const forum = DB.get('forum');
+  const msg = forum.find(m => m.id === id);
+  if (!msg) return;
+  if (!isAdmin() && msg.author !== currentUser.nick) {
+    return showFullAlert('Можно редактировать только свои сообщения!');
+  }
+  const newText = prompt('Изменить сообщение:', msg.text);
+  if (newText === null) return;
+  const trimmed = newText.trim();
+  if (!trimmed) return alert('Сообщение не может быть пустым');
+  msg.text = trimmed;
+  msg.editedAt = new Date().toLocaleString('ru');
+  DB.set('forum', forum);
+  log(`✏ Сообщение на форуме отредактировано (${msg.author})`);
+  renderForum();
+}
+
+function deleteForumMessage(id) {
+  const forum = DB.get('forum');
+  const msg = forum.find(m => m.id === id);
+  if (!msg) return;
+  if (!isAdmin() && msg.author !== currentUser.nick) {
+    return showFullAlert('Можно удалять только свои сообщения!');
+  }
+  if (!confirm('Удалить сообщение?')) return;
+  DB.set('forum', forum.filter(m => m.id !== id));
+  log(`🗑 Сообщение удалено (автор: ${msg.author})`);
+  renderForum();
+}
+
+function renderForum() {
+  const el = document.getElementById('forumMessages');
+  if (!el) return;
+  const forum = DB.get('forum');
+  // Миграция: если у старых сообщений нет id
+  let migrated = false;
+  forum.forEach(m => { if (!m.id) { m.id = genId(); migrated = true; } });
+  if (migrated) DB.set('forum', forum);
+
+  const admin = isAdmin();
+  el.innerHTML = forum
+    .filter(m => m.section === currentForumSection)
+    .map(m => {
+      const badge = m.role === 'admin' ? '<span style="color:#ff0">👑</span> ' : '';
+      const canEdit = admin || (currentUser && m.author === currentUser.nick);
+      const editedMark = m.editedAt ? `<span class="edited">(изменено ${escapeHtml(m.editedAt)})</span>` : '';
+      const actions = canEdit ? `
+        <div class="msg-actions">
+          <button class="edit-btn" onclick="editForumMessage('${m.id}')">✏ Изменить</button>
+          <button class="danger-btn" onclick="deleteForumMessage('${m.id}')">🗑 Удалить</button>
+        </div>` : '';
+      return `<div class="msg">
+        ${badge}<b style="color:#ff3030">${escapeHtml(m.author)}</b> <small>${escapeHtml(m.date)}</small> ${editedMark}<br>
+        ${escapeHtml(m.text)}
+        ${actions}
+      </div>`;
+    })
+    .join('') || '<div class="msg">Сообщений нет</div>';
+}
+
+// === НАБОР ===
+function sendApplication() {
+  const app = {
+    id: genId(),
+    nick: document.getElementById('appNick').value.trim(),
+    hours: document.getElementById('appHours').value,
+    about: document.getElementById('appAbout').value,
+    author: currentUser.nick,
+    status: 'На рассмотрении',
+    date: new Date().toLocaleString('ru')
+  };
+  if (!app.nick) return alert('Укажите игровой ник');
+  if (DB.get('blacklist').find(b => b.nick.toLowerCase() === app.nick.toLowerCase())) {
+    return showFullAlert(`Ник "${app.nick}" в ЧС! Заявка отклонена.`);
+  }
+  const apps = DB.get('applications');
+  // Проверяем, нет ли уже активной заявки от этого игрока
+  if (apps.some(a => a.nick.toLowerCase() === app.nick.toLowerCase() && a.status === 'На рассмотрении')) {
+      return alert('У вас уже есть активная заявка!');
+  }
+  apps.push(app);
+  DB.set('applications', apps);
+  document.getElementById('appNick').value = '';
+  document.getElementById('appHours').value = '';
+  document.getElementById('appAbout').value = '';
+  renderApplications();
+  alert('✅ Заявка отправлена!');
+}
+
+function renderApplications() {
+  if (!currentUser) return;
+  const el = document.getElementById('myApplications');
+  if (!el) return;
+  el.innerHTML = DB.get('applications')
+    .filter(a => a.author === currentUser.nick)
+    .map(a => `<div class="card">${escapeHtml(a.nick)} (${escapeHtml(String(a.hours || 0))}${a.hours ? ' ч' : ' ч'}) — <b>${escapeHtml(a.status)}</b></div>`)
+    .join('') || '<div>Заявок пока нет</div>';
+}
+
+function approveApp_internal(appIndex) {
+  const apps = DB.get('applications');
+  const app = apps[appIndex];
+  const members = DB.get('members');
+  // Добавляем в члены клана, если еще не там
+  if (!members.find(m => m.nick === app.nick)) {
+    members.push({nick: app.nick, role: 'Новичок', hours: app.hours || 0, lastLogin: new Date().toLocaleString('ru')});
+    DB.set('members', members);
+  }
+  app.status = 'Принят';
+  DB.set('applications', apps); // Применяем изменения
+  log(`✅ Принята заявка: ${app.nick}`);
+  refreshAll(); // Обновляем всё, чтобы заявка пропала из списка админа
+}
+
+function rejectApp_internal(appIndex) {
+  const apps = DB.get('applications');
+  apps[appIndex].status = 'Отклонён';
+  DB.set('applications', apps);
+  log(`❌ Отклонена заявка: ${apps[appIndex].nick}`);
+  refreshAll();
+}
+
+function renderAdmin() {
+  if (!isAdmin()) return;
+  const appsEl = document.getElementById('adminApplications');
+  if (appsEl) {
+    appsEl.innerHTML = DB.get('applications')
+      .filter(a => a.status === 'На рассмотрении') // Показываем только активные
+      .map((a,i) => {
+        // Находим реальный индекс в общем списке, чтобы передать его в функции
+        const appIndex = DB.get('applications').findIndex(ap => ap.id === a.id);
+        return `<div class="card">
+          <b>${escapeHtml(a.nick)}</b> — Часов: ${escapeHtml(String(a.hours || 0))}${a.hours ? ' ч' : ''}<br>${escapeHtml(a.about || '')}<br>
+          Статус: ${escapeHtml(a.status)}<br>
+          <button class="ok-btn" onclick="approveApp_internal(${appIndex})">Принять</button>
+          <button class="danger-btn" onclick="rejectApp_internal(${appIndex})">Отклонить</button>
+        </div>`;
+      }).join('') || 'Заявок нет';
+  }
+
+  const usersEl = document.getElementById('adminUsers');
+  if (usersEl) {
+    usersEl.innerHTML = DB.get('users').map(u => {
+      const badge = u.role === 'admin' ?
+        '<span class="role-badge admin">👑 АДМИН</span>' :
+        '<span class="role-badge player">👤 ИГРОК</span>';
+      const status = u.online ? '🟢 онлайн' : '⚫ офлайн';
+      const canDelete = u.nick !== currentUser.nick && u.nick !== 'admin';
+      const canPromote = u.role === 'player';
+      const canDemote = u.role === 'admin' && u.nick !== 'admin';
+      return `<div style="padding:8px; border-bottom:1px solid #a003; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <b>${escapeHtml(u.nick)}</b> ${badge} ${status}
+        <small style="color:#855">рег: ${escapeHtml(u.regDate || '—')}</small>
+        ${canPromote ? `<button class="ok-btn" onclick="promoteUser('${u.nick}')">↑ В админы</button>` : ''}
+        ${canDemote ? `<button class="danger-btn" onclick="demoteUser('${u.nick}')">↓ В игроки</button>` : ''}
+        ${canDelete ? `<button class="danger-btn" onclick="deleteUser('${u.nick}')">🗑 Удалить</button>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  const codeEl = document.getElementById('currentAdminCode');
+  if (codeEl) codeEl.textContent = DB.get('adminCode', 'RICHTER2024');
+
+  const logsEl = document.getElementById('adminLogs');
+  if (logsEl) {
+    logsEl.innerHTML = DB.get('logs').slice(-100).reverse()
+      .map(l => `<div>${escapeHtml(l)}</div>`).join('');
+  }
+}
+
+function promoteUser(nick) {
+  if (!requireAdmin()) return;
+  if (!confirm(`Сделать "${nick}" администратором?`)) return;
+  const users = DB.get('users').map(u => u.nick === nick ? {...u, role:'admin'} : u);
+  DB.set('users', users);
+  log(`⬆ ${nick} повышен до администратора`);
+  refreshAll();
+}
+
+function demoteUser(nick) {
+  if (!requireAdmin()) return;
+  if (!confirm(`Понизить "${nick}" до игрока?`)) return;
+  const users = DB.get('users').map(u => u.nick === nick ? {...u, role:'player'} : u);
+  DB.set('users', users);
+  log(`⬇ ${nick} понижен до игрока`);
+  refreshAll();
+}
+
+function deleteUser(nick) {
+  if (!requireAdmin()) return;
+  if (!confirm(`Полностью удалить аккаунт "${nick}"?`)) return;
+  const users = DB.get('users').filter(u => u.nick !== nick);
+  DB.set('users', users);
+  log(`🗑 Аккаунт удалён: ${nick}`);
+  refreshAll();
+}
+
+function updateAdminCode() {
+  if (!requireAdmin()) return;
+  const inp = document.getElementById('adminCodeEdit');
+  const code = inp.value.trim();
+  if (code.length < 4) return alert('Код должен быть от 4 символов');
+  DB.set('adminCode', code);
+  inp.value = '';
+  log(`🔑 Код администратора изменён`);
+  alert('Код успешно обновлён!');
+  renderAdmin();
+}
+
+// Функции для обработки заявок (публичные для кнопок)
+function approveApp(appIndex) { approveApp_internal(appIndex); }
+function rejectApp(appIndex) { rejectApp_internal(appIndex); }
+
+function log(msg) {
+  const logs = DB.get('logs');
+  logs.push(`[${new Date().toLocaleString('ru')}] ${msg}`);
+  DB.set('logs', logs);
+}
+
+function showFullAlert(text) {
+  document.getElementById('alertText').textContent = text;
+  document.getElementById('fullAlert').classList.remove('hidden');
+}
+
+function closeAlert() {
+  document.getElementById('fullAlert').classList.add('hidden');
+}
+</script>
+</body>
+</html>
